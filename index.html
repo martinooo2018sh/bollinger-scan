@@ -58,6 +58,7 @@ h1{font-size:19px;margin:0 0 4px;font-weight:700}
 footer{text-align:center;color:var(--sub);font-size:11px;margin-top:18px}
 /* cohort 区块 */
 .cohort-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.cohort-grid.c4{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .cohort-grid .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 .cohort-grid .ck{font-size:11px;color:var(--sub);margin-bottom:3px}
 .cohort-grid .cv{font-size:22px;font-weight:700}
@@ -117,7 +118,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;margin-top:18px}
   </div>
   <div class="grp" data-page-node-id="Ym9lKuGgkIijRLwIsvuFCs">
     <span class="tag cohort" data-page-node-id="5xiHNgYBwAFARxrIOG6IPL">信号质量 · 腰斩率</span><br data-page-node-id="gcuCIvvP8tV9dd3ly4opGO">
-    · 标的进入开口版命中后 14 天内，从窗口最高价跌至最低价（含插针）≥50% 记为腰斩<br data-page-node-id="WGhgcHMjDLwpGdytNRGOwP">
+    · 标的进入开口版命中后 14 天内，从窗口最高价跌至最低价（含插针）≥50% 记为腰斩，≥40% 另计一档<br data-page-node-id="WGhgcHMjDLwpGdytNRGOwP">
     · 纯统计指标，非交易/持仓标准；样本少时附 Wilson 95% 置信区间
   </div>
 </details>
@@ -209,6 +210,7 @@ function cohortSection(o){
       `<div class="empty">cohort 数据缺失（功能待上线或后端未合并）</div></section>`;
   }
   const ratio = (c.ratio==null) ? '样本积累中' : (c.ratio*100).toFixed(1)+'%';
+  const ratio40 = (c.ratio40==null) ? '样本积累中' : (c.ratio40*100).toFixed(1)+'%';
   const ci = (c.ci_low==null) ? ('n='+(c.evaluated||0)) : ('95% CI '+(c.ci_low*100).toFixed(0)+'–'+(c.ci_high*100).toFixed(0)+'%');
   const rows = (c.recent&&c.recent.length)?c.recent:[];
   const rowsHtml = rows.length ? rows.map(r=>{
@@ -217,11 +219,12 @@ function cohortSection(o){
     return '<tr><td>'+r.symbol+'</td><td>'+(r.first_hit_slot||'—')+'</td><td>'+dp+'</td><td>'+hd+'</td><td>'+(r.evaluated_at||'—')+'</td></tr>';
   }).join('') : '<tr><td colspan="5" class="cnote">暂无成熟样本（需满 14 天观察窗）。当前观察中：'+(c.pending||0)+'。</td></tr>';
   return `<section class="sec"><div class="sec-h"><span class="tag cohort">信号质量 · 上榜后两周腰斩率</span>`+
-    `<span class="cond">14 天窗口 最高价→最低价(含插针) 回撤≥50% 记腰斩</span></div>`+
+    `<span class="cond">14 天窗口 最高价→最低价(含插针) 回撤≥50% 记腰斩，≥40% 单列一档</span></div>`+
     `<div class="meta">窗口 <b>${c.window_days||14}</b> 天 ｜ 此指标为信号质量统计，非交易/持仓标准</div>`+
-    `<div class="cohort-grid">`+
-      `<div class="c"><div class="ck">腰斩比例</div><div class="cv">${ratio}</div></div>`+
-      `<div class="c"><div class="ck">成熟样本 / 腰斩</div><div class="cv sm">${(c.evaluated||0)} / ${(c.halved||0)}</div></div>`+
+    `<div class="cohort-grid c4">`+
+      `<div class="c"><div class="ck">腰斩比例 (回撤≥50%)</div><div class="cv">${ratio}</div></div>`+
+      `<div class="c"><div class="ck">回撤≥40%比例</div><div class="cv">${ratio40}</div></div>`+
+      `<div class="c"><div class="ck">成熟样本 / ≥50%</div><div class="cv sm">${(c.evaluated||0)} / ${(c.halved||0)}</div></div>`+
       `<div class="c clickable" onclick="openPendingModal()"><div class="ck">观察中(未到期) · 点击查看</div><div class="cv sm">${c.pending||0}</div></div>`+
     `</div>`+
     `<div class="meta">置信区间<span class="badge-ci">${ci}</span>　因样本少，单点数字不应被视为确定结论</div>`+
@@ -255,7 +258,9 @@ function buildCohort(cohortJson){
   const pending   = samples.filter(s=>!s.evaluated);
   const n = evaluated.length;
   const h = evaluated.filter(s=>s.halved).length;
+  const h40 = evaluated.filter(s=>s.drop_pct!=null && s.drop_pct>=40).length;
   const ratio = n ? h/n : null;
+  const ratio40 = n ? h40/n : null;
   const ci = wilson(h, n);
   const recent = evaluated.slice()
     .sort((a,b)=>(b.evaluated_at||'').localeCompare(a.evaluated_at||''))
@@ -263,8 +268,9 @@ function buildCohort(cohortJson){
   return {
     label:"开口版上榜后两周腰斩比例",
     window_days:14,
-    evaluated:n, halved:h,
+    evaluated:n, halved:h, halved40:h40,
     ratio: ratio==null?null:Math.round(ratio*10000)/10000,
+    ratio40: ratio40==null?null:Math.round(ratio40*10000)/10000,
     ci_low: ci[0]==null?null:Math.round(ci[0]*10000)/10000,
     ci_high: ci[1]==null?null:Math.round(ci[1]*10000)/10000,
     pending: pending.length, active: pending.length, recent, status:"ok"
