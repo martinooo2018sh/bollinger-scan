@@ -293,7 +293,7 @@ function openPendingModal(){
     list.innerHTML = '<div class="mempty">暂无观察中样本</div>';
   } else {
     sub.textContent = '共 '+pend.length+' 个标的处于观察窗内（上榜后 14 天内回撤≥50% 记为腰斩，到期自动结算）。';
-    pend.sort((a,b)=>(a.first_hit_iso||'').localeCompare(b.first_hit_iso||''));
+    pend.sort((a,b)=>(b.first_hit_iso||'').localeCompare(a.first_hit_iso||''));
     list.innerHTML = pend.map(s=>{
       const d = fmtDays(s.first_hit_iso);
       const el = d==null?'-':Math.floor(d)+' 天';
@@ -484,7 +484,7 @@ function updateLive(){
   if(dMin<30){color='#3fb6a8';dot='●';}
   else if(dMin<90){color='#5b8def';dot='●';}
   else {color='#e8743b';dot='●';}
-  el.innerHTML=dot+' 延迟 '+fmtPageDelay(delayMs);
+  el.innerHTML=dot+' 数据距今 '+fmtPageDelay(delayMs);
   el.style.color=color;
 }
 function tick(){
