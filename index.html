@@ -34,6 +34,7 @@ h1{font-size:19px;margin:0 0 4px;font-weight:700}
 .tag.weekly{background:#2f8f6b}
 .spark{width:100%;height:30px;display:block;margin-top:6px}
 .cksub{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.4}
+.cksub.emph{font-size:14px;color:#4a4a4e;font-weight:600;margin-top:6px}
 .sp-empty{color:var(--sub)}
 .cond{font-size:12px;color:var(--sub)}
 .meta{font-size:12px;color:var(--sub);margin-bottom:8px}
@@ -385,7 +386,7 @@ function weeklySection(history){
     `<span class="cond">近7天去重开口币数 ｜ BTC 7d 年化波动率 ｜ 滚动 ρ(广度,波动)</span></div>`+
     `<div class="cohort-grid">`+
       `<div class="c"><div class="ck">最近扫描开口币数</div><div class="cv">${bLatest}</div>${sparkline(breadth7,'var(--orange)')}`+
-        `<div class="cksub">7日均 ${bAvg7.toFixed(1)} ｜ 区间累计去重 ${bTotal}</div></div>`+
+        `<div class="cksub emph">7日均 ${bAvg7.toFixed(1)} ｜ 区间累计去重 ${bTotal}</div></div>`+
       `<div class="c"><div class="ck">BTC 7d 波动率（年化%）</div><div class="cv">${volLatest!=null?volLatest.toFixed(1):'—'}</div>`+
       `<div class="vtier" style="color:${vTier.c}">${vTier.t}</div>`+
       `${sparkline(volSeries,'#5b8def')}</div>`+
